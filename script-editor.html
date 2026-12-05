@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Script Editor</title>
+    <link rel="stylesheet" href="script-editor.css" />
+  </head>
+  <body>
+    <div id="currentLineHighlight" class="current-line-highlight is-hidden" aria-hidden="true"></div>
+    <textarea
+      id="scriptEditor"
+      spellcheck="false"
+      placeholder="$ #FFFFFF&#10;This line will be white&#10;This line will stay white&#10;&#10;## This note is ignored&#10;&#10;% #FF0000&#10;This line will be red"
+    ></textarea>
+    <script src="script-editor.js"></script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 5,
+  "id": "com.comicbubbleletterer.plugin",
+  "name": "Comic Bubble Letterer",
+  "version": "3.2.5",
+  "main": "index.html",
+  "host": {
+    "app": "PS",
+    "minVersion": "24.2.0"
+  },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "comicBubbleLettererPanel",
+      "label": {
+        "default": "Comic Bubble Letterer"
+      },
+      "minimumSize": {
+        "width": 300,
+        "height": 480
+      },
+      "maximumSize": {
+        "width": 520,
+        "height": 1400
+      },
+      "preferredDockedSize": {
+        "width": 340,
+        "height": 760
+      },
+      "preferredFloatingSize": {
+        "width": 360,
+        "height": 820
+      }
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "plugin",
+    "webview": {
+      "allow": "yes",
+      "allowLocalRendering": "yes",
+      "domains": [
+        "https://localhost"
+      ],
+      "enableMessageBridge": "localOnly"
+    }
+  }
+}

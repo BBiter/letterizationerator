@@ -1,0 +1,1762 @@
+:root {
+  --bg: #2b2b2b;
+  --panel: #353535;
+  --panel-soft: #3f3f3f;
+  --field: #262626;
+  --field-soft: #efefef;
+  --field-border: #555;
+  --text: #f1f1f1;
+  --muted: #a7a7a7;
+  --accent: #2f8fda;
+  --accent-strong: #3ba0ee;
+  --button: #5b5b5b;
+  --button-border: #6c6c6c;
+  --danger: #ff8e8e;
+  --ok: #9be19d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #242424;
+  color: var(--text);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  overflow: hidden;
+}
+
+.panel {
+  position: relative;
+  height: 100%;
+  padding: 10px;
+  display: block;
+  background: linear-gradient(180deg, #2a2a2a 0%, #262626 100%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 18px;
+}
+
+.panel > * {
+  margin-bottom: 10px;
+}
+
+.panel > *:last-child {
+  margin-bottom: 0;
+}.toolbar, 
+.script-stage, 
+.sequence-card, 
+.settings-card {
+  background: var(--panel);
+  border: 1px solid #474747;
+  border-radius: 4px;
+}
+
+.toolbar {
+  padding: 8px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toolbar-title,
+.settings-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d4d4d4;
+  margin-bottom: 8px;
+}
+
+.toolbar-row .toolbar-title {
+  margin-bottom: 0;
+}
+
+.toolbar-reset-button {
+  min-width: 64px;
+  padding: 6px 10px;
+  flex: 0 0 auto;
+}
+
+.action,
+.mini-button {
+  border: 1px solid var(--button-border);
+  background: var(--button);
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.action {
+  padding: 8px 10px;
+}
+
+.mini-button {
+  padding: 8px 0;
+}
+
+.action-primary {
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  border-color: #60b5f4;
+}
+
+.action:hover,
+.mini-button:hover {
+  filter: brightness(1.05);
+}
+
+.action:disabled,
+.mini-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
+
+.script-stage {
+  display: block;
+  padding: 8px;
+}
+
+.script-stage-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.script-lock-button,
+.script-settings-button {
+  flex: 0 0 auto;
+  min-width: 72px;
+  padding: 6px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.script-lock-button.script-lock-button-active,
+.script-settings-button.script-settings-button-open {
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  border-color: #60b5f4;
+}
+
+.script-settings-popup {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #5a5a5a;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #353535 0%, #2f2f2f 100%);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.script-settings-popup.is-hidden {
+  display: none;
+}
+
+.script-settings-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.script-settings-popup-hint {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.script-settings-popup-title {
+  margin-bottom: 0;
+}
+
+.script-settings-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.script-settings-control {
+  display: block;
+}
+
+.script-settings-control-toggle {
+  padding-top: 2px;
+}
+
+.script-settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.script-settings-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.script-settings-toggle-copy {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  line-height: 1.2;
+}
+
+.script-settings-toggle-hint {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.script-settings-close,
+.script-settings-reset {
+  min-width: 84px;
+  padding: 6px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.script-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.script-input {
+  display: block;
+  width: 100%;
+}
+
+.script-webview {
+  min-height: 280px;
+  height: 420px;
+  max-height: 420px;
+  border: 1px solid #d0d0d0;
+  border-radius: 2px;
+  background: var(--field-soft);
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+.script-ignore-input {
+  width: 54px;
+  min-width: 54px;
+  max-width: 72px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+code {
+  background: #1f1f1f;
+  border: 1px solid #494949;
+  border-radius: 3px;
+  padding: 1px 4px;
+  color: #f0f0f0;
+}
+
+.preview-meta {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Photoshop's UXP panel engine does not support CSS grid, so two-column
+   rows use flexbox. */
+
+.sequence-button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--button-border);
+  background: var(--button);
+  color: #ffffff;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.sequence-button:last-child {
+  margin-bottom: 0;
+}
+
+.sequence-button-primary {
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  border-color: #60b5f4;
+}
+
+.sequence-button-secondary {
+  background: linear-gradient(180deg, #6b6b6b, #585858);
+}
+
+.sequence-button-auto-off {
+  background: linear-gradient(180deg, #4d4d4d, #3d3d3d);
+  border-color: #4f4f4f;
+  color: #d5d5d5;
+}
+
+.sequence-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.preview-box {
+  min-height: 88px;
+  max-height: 160px;
+  overflow: auto;
+  background: #202020;
+  border: 1px solid #4b4b4b;
+  border-radius: 3px;
+  padding: 10px;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  color: #ececec;
+}
+
+.settings-card {
+  padding: 8px;
+}
+
+.settings-divider {
+  border-bottom: 3px dotted #8a8a8a;
+  margin-bottom: 10px;
+}
+
+.font-sets-card {
+  padding: 8px;
+  position: relative;
+  overflow: visible;
+}
+
+.font-sets-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}.font-sets-rename-row {
+  margin: 0;
+}
+
+.font-sets-rename-row {
+  display: block;
+}
+
+.font-set-name-button,
+.font-set-name-input {
+  width: 100%;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+
+.font-set-name-button {
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  background: var(--field);
+  color: var(--text);
+  padding: 6px 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.font-set-name-button:hover {
+  border-color: #6a6a6a;
+}
+
+.font-set-name-button.is-hidden,
+.font-set-name-input.is-hidden {
+  display: none;
+}.delete-preset-set-slot {
+  width: 100%;
+  max-width: 100%;
+  align-self: stretch;
+  position: relative;
+  min-height: 0;
+  margin-top: 0;
+  overflow: visible;
+}
+
+.confirm-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  z-index: 40;
+  pointer-events: auto;
+}
+
+.confirm-overlay.is-hidden {
+  display: none;
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: none;
+  padding: 14px 12px 12px;
+  border: 1px solid #6a6a6a;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #3b3b3b 0%, #313131 100%);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: visible;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.confirm-title {
+  color: #f0f0f0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.confirm-message {
+  margin: 0;
+  color: #dddddd;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.confirm-button {
+  display: block;
+  flex: 1 1 50%;
+  width: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-sizing: border-box;
+}
+
+.confirm-button-primary {
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  border-color: #60b5f4;
+}
+
+.confirm-button-secondary {
+  background: linear-gradient(180deg, #6b6b6b, #585858);
+}
+
+.sequence-card {
+  padding: 10px;
+}
+
+.sequence-card .preview-meta {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.sequence-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: normal;
+}.marked-selection-item {
+  padding: 4px 6px;
+  border-radius: 3px;
+}
+
+.marked-selection-item {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 6px;
+  cursor: grab;
+  transition: background 120ms ease, border-color 120ms ease;
+  border: 1px solid transparent;
+  color: #ececec;
+  user-select: none;
+}
+
+.marked-selection-item:hover {
+  background: #2c2c2c;
+  border-color: #4f4f4f;
+}
+
+.marked-selection-item.is-active {
+  background: #1f3951;
+  border-color: #4d99d8;
+}
+
+.marked-selection-item.is-dragging {
+  opacity: 0.45;
+}
+
+.marked-selection-item:active {
+  cursor: grabbing;
+}
+
+.marked-selection-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #ececec;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Two columns via flex-wrap (UXP has no CSS grid). Margins instead of gap
+   so spacing holds even where flex gap is unsupported. */
+
+.fit-sliders {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fit-sliders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fit-sliders-header .settings-subtitle {
+  margin-bottom: 0;
+}
+
+.fit-sliders-reset {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+.fit-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fit-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fit-slider-value {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+input[type="range"].fit-slider {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  accent-color: var(--accent);
+}
+
+.fit-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.preset-settings {
+  margin-top: 0;
+}
+
+.settings-subtitle {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d4d4d4;
+  margin-bottom: 4px;
+}
+
+.preset-rows-host {
+  margin-top: 6px;
+}
+
+.preset-editor-mount {
+  min-height: 132px;
+  height: 132px;
+  max-height: 132px;
+  padding: 6px;
+  border: 1px solid #5a5a5a;
+  border-radius: 4px;
+  background: #2a2a2a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.preset-editor-mount > * + * {
+  margin-top: 8px;
+}
+
+.preset-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.font-picker-button {
+  width: 100%;
+  min-height: 32px;
+  height: 32px;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  background: var(--field);
+  color: var(--text);
+  padding: 6px 9px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.font-picker-button:hover {
+  border-color: #6a6a6a;
+}
+
+.preset-add-button {
+  flex: 0 0 118px;
+  min-height: 38px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.font-picker-panel {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #4c4c4c;
+  border-radius: 4px;
+  background: #313131;
+}
+
+.font-picker-panel.is-hidden {
+  display: none;
+}
+
+.font-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.font-picker-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f0f0f0;
+}
+
+.font-picker-close {
+  padding: 6px 10px;
+}
+
+.font-picker-search {
+  margin-bottom: 8px;
+}
+
+.font-picker-status {
+  margin-bottom: 8px;
+}
+
+.font-picker-list {
+  display: block;
+  overflow-y: auto;
+  min-height: 120px;
+  max-height: 220px;
+  padding: 6px;
+  border: 1px solid #4b4b4b;
+  border-radius: 4px;
+  background: #202020;
+}
+
+.font-picker-option {
+  display: block;
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #262626;
+  color: #efefef;
+  text-align: left;
+  cursor: pointer;
+}
+
+.font-picker-option:last-child {
+  margin-bottom: 0;
+}
+
+.font-picker-option:hover {
+  border-color: #69b4f1;
+  background: #1f3951;
+}
+
+.font-picker-option-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f2f2f2;
+}
+
+.font-picker-option-meta {
+  margin-top: 2px;
+  font-size: 10px;
+  color: #b7b7b7;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  background: var(--field);
+  color: var(--text);
+  padding: 8px 9px;
+  outline: none;
+}
+
+.script-settings-popup select {
+  display: block;
+  height: 32px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 32px;
+  background: linear-gradient(180deg, #2f2f2f 0%, #292929 100%);
+}
+
+.status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.status-copy-button {
+  min-height: 24px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.status {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  max-height: 240px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #4a4a4a;
+  background: #2a2a2a;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  resize: vertical;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.status:focus {
+  outline: 1px solid #5daeea;
+  outline-offset: 1px;
+}
+
+.status.ok {
+  color: var(--ok);
+}
+
+.status.error {
+  color: var(--danger);
+}
+
+.status-copy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #4a4a4a;
+  border-radius: 4px;
+  background: #242424;
+}
+
+.status-copy-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #f2f2f2;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.status-copy-hint {
+  margin: 0;
+}
+
+.status-copy-text {
+  width: 100%;
+  min-height: 180px;
+  max-height: 360px;
+  padding: 8px;
+  border: 1px solid #5a5a5a;
+  border-radius: 4px;
+  background: #111;
+  color: #f0f0f0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  resize: vertical;
+  overflow: auto;
+  white-space: pre;
+  user-select: text;
+}
+
+.status-select-button {
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------------
+   Tabbed panel layout (3.10). Flexbox only: Photoshop's UXP panels have no
+   CSS grid.
+   ------------------------------------------------------------------------ */
+
+.toolbar-version {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tab-bar {
+  display: flex;
+  flex-direction: row;
+  margin-top: 8px;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.tab-button {
+  flex: 1 1 0;
+  height: 30px;
+  border: none;
+  border-left: 1px solid #4a4a4a;
+  background: #333333;
+  color: #cfcfcf;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-button:first-child {
+  border-left: none;
+}
+
+.tab-button.is-active {
+  background: #1f6fb5;
+  color: #ffffff;
+}
+
+.tab-pane > * {
+  margin-bottom: 10px;
+}
+
+.tab-pane > *:last-child {
+  margin-bottom: 0;
+}
+
+.tab-pane.is-hidden {
+  display: none;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid #474747;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-title-count {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.card-header-note {
+  font-size: 11px;
+  color: #cfcfcf;
+}
+
+.card-hint {
+  margin: 8px 0 0;
+}
+
+.page-badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #26394a;
+  color: #a9d1f3;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.page-badge.is-hidden {
+  display: none;
+}
+
+.queue-current {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f4f4f4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.queue-card .queue-meta {
+  margin: 0;
+}
+
+.queue-upcoming {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #474747;
+}
+
+.queue-upcoming:empty {
+  display: none;
+}
+
+.queue-upcoming-row {
+  display: flex;
+  flex-direction: row;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #bdbdbd;
+}
+
+.queue-upcoming-number {
+  flex: 0 0 28px;
+  color: #8f8f8f;
+}
+
+.queue-upcoming-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paste-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.nav-arrow-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.paste-button {
+  flex: 1 1 auto;
+  height: 44px;
+  margin: 0 6px;
+  font-size: 14px;
+}
+
+.sequence-card .sequence-preview {
+  height: auto;
+  min-height: 36px;
+  max-height: 120px;
+}
+
+.sequence-button-row {
+  display: flex;
+  flex-direction: row;
+  margin-top: 8px;
+}
+
+.sequence-button-row .sequence-button {
+  flex: 1 1 0;
+  margin: 0 6px 0 0;
+  padding: 6px 4px;
+  font-size: 11px;
+}
+
+.sequence-button-row .sequence-button:last-child {
+  margin-right: 0;
+}
+
+.sequence-card .run-sequence-button {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.card.script-stage {
+  padding: 10px;
+}
+
+.toggle-list {
+  padding: 2px 10px;
+}
+
+.toggle-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  border-bottom: 1px solid #474747;
+  cursor: pointer;
+}
+
+.toggle-row:last-child {
+  border-bottom: none;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin: 0 10px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.toggle-copy {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.toggle-help {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.field-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  width: 48%;
+}
+
+.field label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  color: #cfcfcf;
+}
+
+.card .fit-sliders {
+  margin-top: 0;
+}
+
+.preset-settings .preset-add-button {
+  margin-left: 6px;
+  padding: 4px 10px;
+}
+
+.toggle-row,
+.field label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Next String panel (3.10) */
+
+/* Compact buttons inside cards (3.10) */.card .script-lock-button, 
+.card .script-settings-button, 
+.preset-settings .preset-add-button {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.card-header .card-title {
+  white-space: nowrap;
+}.card .delete-preset-set-slot {
+  width: 49%;
+  margin-bottom: 6px;
+}
+
+/* Photoshop gives native buttons their own margins and minimum height.
+   Reset them so rows line up (3.11). Class rules below still set spacing
+   where it is wanted. */
+button {
+  margin: 0;
+}
+
+.toolbar {
+  padding: 8px 10px;
+}
+
+.toolbar-reset-button {
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tab-bar {
+  padding: 0;
+}
+
+.tab-button {
+  margin: 0;
+  padding: 0;
+  height: 28px;
+  min-height: 28px;
+  border-radius: 0;
+}
+
+.paste-row {
+  align-items: stretch;
+}
+
+.paste-row button {
+  margin: 0;
+  height: 40px;
+  min-height: 40px;
+}
+
+.paste-row .nav-arrow-button {
+  flex: 0 0 40px;
+  width: 40px;
+}
+
+.paste-row .paste-button {
+  margin: 0 6px;
+}
+
+/* Marked bubbles list: fixed at its full height so the Sequence card does
+   not grow as marks are added; extra marks scroll inside it (3.12). */
+.sequence-card .sequence-preview {
+  height: 120px;
+  min-height: 120px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+/* Script card and status cleanup (3.13) */
+.card .script-webview {
+  height: 380px;
+  min-height: 380px;
+  max-height: 380px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.card .script-stage-header-actions {
+  display: flex;
+  flex-direction: row;
+}
+
+.card .script-stage-header-actions .mini-button {
+  height: 24px;
+  min-height: 24px;
+  margin-left: 4px;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.status-copy-panel.is-hidden {
+  display: none;
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.status-actions .status-copy-button {
+  height: 24px;
+  min-height: 24px;
+  margin-left: 6px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-card .status {
+  min-height: 36px;
+  font-size: 12px;
+}
+
+/* Script header: Photoshop buttons have a ~72px minimum width, so give the
+   three small buttons explicit widths and keep the title from shrinking
+   (3.14). */
+.card-header .card-title {
+  flex: 0 0 auto;
+  margin-right: 8px;
+}
+
+.card .script-stage-header-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.card .script-stage-header-actions .mini-button {
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.card .script-stage-header-actions .script-jump-button {
+  width: 50px;
+}
+
+.card .script-stage-header-actions .script-lock-button {
+  width: 50px;
+}
+
+.card .script-stage-header-actions .script-settings-button {
+  width: 64px;
+}
+
+/* Wider fixed widths so labels fit Photoshop's built-in button padding
+   (3.15). */
+.card .script-stage-header-actions .script-lock-button {
+  width: 56px;
+}
+
+.card .script-stage-header-actions .script-jump-button {
+  width: 60px;
+}
+
+.card .script-stage-header-actions .script-settings-button {
+  width: 80px;
+}
+
+/* Fit tab (3.16): explicit text colors (Photoshop draws label text dark
+   otherwise) and number fields tall enough for their digits. */
+.toggle-row .toggle-title {
+  color: #e6e6e6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.toggle-row .toggle-help {
+  color: #a5a5a5;
+}
+
+.field input[type="number"],
+.field input {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 30px;
+  box-sizing: border-box;
+}
+
+.field label {
+  color: #cfcfcf;
+}
+
+.toggle-list .toggle-row {
+  min-height: 46px;
+  padding: 4px 0;
+}
+
+.card .fit-sliders-header .settings-subtitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: default;
+}
+
+.card .fit-sliders-reset {
+  min-width: 0;
+  width: 64px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid #5a5a5a;
+  background: transparent;
+  color: #e6e6e6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.card .fit-slider-head label {
+  margin: 0;
+  font-size: 12px;
+  color: #e6e6e6;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.card .fit-slider-value {
+  color: #a5a5a5;
+}
+
+.card .fit-slider-scale {
+  color: #8f8f8f;
+  font-size: 11px;
+}
+
+/* Fonts tab (3.17) */
+.font-set-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.font-set-row .font-set-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+}
+
+.font-set-row .mini-button {
+  height: 30px;
+  min-height: 30px;
+  min-width: 0;
+  margin-left: 6px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.font-set-row .font-set-save-button {
+  flex: 0 0 56px;
+  width: 56px;
+}
+
+.font-set-row .font-set-menu-button {
+  flex: 0 0 34px;
+  width: 34px;
+  font-size: 14px;
+}
+
+/* The set name is shown by the picker; the name field appears only while
+   renaming. */
+.card .font-sets-rename-row .font-set-name-button {
+  display: none;
+}
+
+.card .font-sets-rename-row .font-set-name-input {
+  margin-top: 6px;
+  height: 30px;
+}
+
+.card .font-sets-rename-row .font-set-name-input.is-hidden {
+  display: none;
+}
+
+.font-set-menu {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.font-set-menu.is-hidden {
+  display: none;
+}
+
+.font-set-menu > .font-set-menu-item,
+.font-set-menu > .delete-preset-set-slot {
+  width: 49%;
+  margin: 0 0 6px;
+}
+
+.font-set-menu .font-set-menu-item {
+  height: 28px;
+  min-height: 28px;
+  min-width: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.font-set-menu .delete-preset-set-slot .font-set-menu-item {
+  width: 100%;
+  margin: 0;
+}
+
+/* Default font: a field-like button. */
+.card #fontNameButton {
+  width: 100%;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+/* Prefix font map list */
+.preset-settings .preset-add-button {
+  min-width: 0;
+  width: 90px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid #5a5a5a;
+  background: transparent;
+  color: #e6e6e6;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.preset-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #2b2b2b;
+}
+
+.preset-row:last-child {
+  margin-bottom: 0;
+}
+
+.preset-row.is-active {
+  border-color: #3f7fbf;
+}
+
+.preset-row .preset-row-trigger {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  border: 1px solid #3f6d93;
+  border-radius: 4px;
+  background: #26394a;
+  color: #a9d1f3;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.preset-row .preset-row-font {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  min-height: 34px;
+  margin: 0 6px 0 0;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: #e6e6e6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset-row-font-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.preset-row .preset-row-copy {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 0;
+  margin: 0 4px 0 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.preset-row .preset-row-remove {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.preset-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Script syntax fields fill their column. */
+.field .script-ignore-input {
+  width: 100%;
+}
+
+/* The prefix list grows with its rows (the old single-card editor had a
+   fixed 132px box). */
+.preset-settings .preset-editor-mount {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.preset-settings .preset-editor-mount > * + * {
+  margin-top: 0;
+}
+
+.font-set-row .font-set-select {
+  padding: 0 8px;
+  line-height: 30px;
+}
+
+/* Room for labels inside Photoshop's button padding (3.18). */
+.preset-settings .preset-add-button {
+  width: 104px;
+}
+
+.preset-row .preset-row-copy {
+  flex: 0 0 84px;
+  width: 84px;
+}
+
+/* Prefix symbol: the chip draws the box and centers a narrow input (3.19). */
+.preset-row-trigger-chip {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #3f6d93;
+  border-radius: 4px;
+  background: #26394a;
+  cursor: text;
+}
+
+.preset-row .preset-row-trigger-chip .preset-row-trigger {
+  flex: 0 0 auto;
+  width: 14px;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a9d1f3;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* Wider inner input: Photoshop adds its own text padding inside inputs, so
+   14px clipped the symbol to an ellipsis (3.20). */
+.preset-row-trigger-chip {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 34px;
+}
+
+.preset-row .preset-row-trigger-chip .preset-row-trigger {
+  width: 28px;
+  height: 26px;
+  line-height: 26px;
+  font-size: 14px;
+  background-color: transparent;
+}
+
+/* Prefix rows (3.21): font name only, short Copy button, and a little more
+   room for wide symbols like %. */
+.preset-row .preset-row-copy {
+  flex: 0 0 60px;
+  width: 60px;
+}
+
+.preset-row .preset-row-font {
+  justify-content: center;
+}
+
+.preset-row-trigger-chip {
+  flex: 0 0 40px;
+  width: 40px;
+}
+
+.preset-row .preset-row-trigger-chip .preset-row-trigger {
+  width: 34px;
+}
+
+/* Next String panel, closer to the mockup (3.22) */
+
+/* Fixed-height queue card so the Paste row never moves when the current
+   line is longer or shorter (3.23). */
+.queue-card {
+  height: 200px;
+  min-height: 200px;
+  max-height: 200px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.queue-card .queue-current {
+  flex: 0 0 60px;
+  height: 60px;
+  overflow: hidden;
+}
+
+.queue-card .queue-current.is-long {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.queue-card .queue-meta {
+  flex: 0 0 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-card .queue-upcoming,
+.queue-card .queue-upcoming:empty {
+  display: block;
+  flex: 0 0 auto;
+  height: 62px;
+  overflow: hidden;
+}
+
+/* Exactly 3 lines at the normal size or 4 at the long-line size. */
+.queue-card {
+  height: 204px;
+  min-height: 204px;
+  max-height: 204px;
+}
+
+.queue-card .queue-current {
+  flex: 0 0 63px;
+  height: 63px;
+}
+
+.queue-card .queue-current.is-long {
+  line-height: 15px;
+}

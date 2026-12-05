@@ -1,0 +1,8 @@
+# Local agent/tool metadata
+.agents/
+.codex/
+.claude/
+
+# Packaged builds
+*.ccx
+*.zip

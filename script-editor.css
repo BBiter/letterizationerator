@@ -1,0 +1,91 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #f3ede0;
+}
+
+body {
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+#scriptEditor {
+  --paper: #f8f3e8;
+  --rule-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='28' viewBox='0 0 18 28'%3E%3Cline x1='0' y1='27.5' x2='10' y2='27.5' stroke='%237b684f' stroke-opacity='0.34' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --line-height: 28px;
+  --rule-offset: 0px;
+  --overlay-start: rgba(255, 255, 255, 0.3);
+  --overlay-end: rgba(255, 255, 255, 0.08);
+  --frame-color: rgba(120, 103, 79, 0.18);
+  --highlight-color: rgba(255, 255, 255, 0.55);
+  --shadow-color: rgba(163, 137, 103, 0.06);
+  --text-color: #332b20;
+  --caret-color: #3b2f1f;
+  --placeholder-color: rgba(114, 104, 89, 0.82);
+  --editor-font: "Courier New", Courier, monospace;
+  --editor-size: 16px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 12px 14px 18px;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to bottom, var(--overlay-start), var(--overlay-end)),
+    var(--rule-svg);
+  background-size:
+    100% 100%,
+    18px var(--line-height);
+  background-position:
+    0 0,
+    0 var(--rule-offset);
+  background-repeat:
+    no-repeat,
+    repeat;
+  background-origin:
+    padding-box,
+    content-box;
+  background-clip:
+    padding-box,
+    content-box;
+  box-shadow:
+    inset 0 0 0 1px var(--frame-color),
+    inset 0 1px 0 var(--highlight-color),
+    inset 0 -12px 24px var(--shadow-color);
+  color: var(--text-color);
+  font-family: var(--editor-font);
+  font-size: var(--editor-size);
+  line-height: var(--line-height);
+  letter-spacing: 0.01em;
+  caret-color: var(--caret-color);
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  white-space: pre-wrap;
+}
+
+/* Band behind the queue's current line. It sits over the textarea with a
+   light tint and ignores the mouse, so typing and clicking work as usual. */
+.current-line-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(59, 143, 214, 0.16);
+  border-left: 3px solid rgba(59, 143, 214, 0.85);
+}
+
+.current-line-highlight.is-hidden {
+  display: none;
+}
+
+#scriptEditor::placeholder {
+  color: var(--placeholder-color);
+  font-style: italic;
+}
