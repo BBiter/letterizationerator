@@ -303,6 +303,13 @@ const roundedBox = (x0, y0, x1, y1, r) => (x, y) => {
   return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 };
 const anyOf = (...shapes) => (x, y) => shapes.some((shape) => shape(x, y));
+const triangle = (ax, ay, bx, by, cx, cy) => (x, y) => {
+  const side = (px, py, qx, qy) => (qx - px) * (y - py) - (qy - py) * (x - px);
+  const d1 = side(ax, ay, bx, by);
+  const d2 = side(bx, by, cx, cy);
+  const d3 = side(cx, cy, ax, ay);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+};
 const radial = (cx, cy, radiusAt) => (x, y) => Math.hypot(x - cx, y - cy) <= radiusAt(Math.atan2(y - cy, x - cx));
 
 test("overlapping rounded boxes split into the two drawn boxes", () => {
@@ -316,14 +323,16 @@ test("overlapping rounded boxes split into the two drawn boxes", () => {
   assert.ok(Math.abs(top.bodyCenterX - 155) < 10 && Math.abs(bottom.bodyCenterX - 85) < 10);
 });
 
-test("bursts, clouds, kidney ovals and big tails stay one bubble", () => {
+test("bursts, clouds, kidney ovals and big or wide tails stay one bubble", () => {
   const size = 240;
   const shapes = {
     burst: radial(120, 120, (a) => 70 + 45 * Math.abs(Math.cos(4 * a)) ** 4),
     spikes: radial(120, 120, (a) => 85 + 30 * Math.max(0, Math.cos(6 * a)) ** 3),
     cloud: radial(120, 120, (a) => 95 + 10 * Math.abs(Math.sin(5 * a))),
     kidney: (x, y) => ellipseAt(120, 120, 110, 80)(x, y) && !ellipseAt(120, 250, 60, 80)(x, y),
-    roundedBox: roundedBox(20, 40, 220, 200, 30)
+    roundedBox: roundedBox(20, 40, 220, 200, 30),
+    wideTail: anyOf(ellipseAt(120, 90, 100, 70), triangle(60, 140, 180, 140, 120, 236)),
+    hugeTail: anyOf(ellipseAt(120, 80, 100, 70), triangle(45, 120, 195, 120, 120, 238))
   };
   Object.entries(shapes).forEach(([name, inside]) => {
     const profiles = buildMaskProfiles(rasterize(size, size, inside), size, size, SOURCE(size, size));
@@ -479,4 +488,33 @@ test("real linked bubble selections split into their two bubbles", () => {
     const profiles = buildMaskProfiles(decodeMask(entry), entry.width, entry.height, SOURCE(entry.width, entry.height));
     assert.equal(profiles.length, 2, name);
   });
+});
+
+test("a small bubble overlapping a big one's corner splits off, with sharp corners", () => {
+  const width = 300;
+  const height = 400;
+  const data = rasterize(width, height, anyOf(ellipseAt(130, 230, 110, 140), ellipseAt(230, 90, 55, 70)));
+  const profiles = buildMaskProfiles(data, width, height, SOURCE(width, height));
+  assert.equal(profiles.length, 2);
+  const small = profiles.find((profile) => profile.bounds.left > 150);
+  assert.ok(small, "the small top-right bubble is its own piece");
+  assert.ok(Math.abs(small.bodyCenterY - 90) < 15);
+});
+
+test("a fat short tail stays attached to its bubble", () => {
+  const width = 300;
+  const height = 400;
+  const data = rasterize(width, height, anyOf(ellipseAt(150, 170, 120, 110), triangle(90, 250, 210, 250, 150, 345)));
+  assert.equal(buildMaskProfiles(data, width, height, SOURCE(width, height)).length, 1);
+});
+
+test("a rounded small bubble splits off even with a long seam, but a tapering tail does not", () => {
+  const width = 300;
+  const height = 400;
+  // Small bubble tucked under a tall one: long, shallow seam.
+  const pair = rasterize(width, height, anyOf(ellipseAt(175, 160, 110, 150), ellipseAt(85, 320, 65, 70)));
+  assert.equal(buildMaskProfiles(pair, width, height, SOURCE(width, height)).length, 2);
+  // A wide tail of similar size and seam length stays attached.
+  const tail = rasterize(width, height, anyOf(ellipseAt(150, 150, 120, 90), triangle(80, 200, 220, 200, 150, 395)));
+  assert.equal(buildMaskProfiles(tail, width, height, SOURCE(width, height)).length, 1);
 });

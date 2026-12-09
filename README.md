@@ -25,7 +25,7 @@ A Photoshop plugin for comic and manga lettering. Paste a script, select a speec
 
 **Several bubbles at once:** select a bubble and press **Mark**, repeat for each bubble, then press **Run sequence**. **Auto** marks each new selection automatically. Linked bubbles selected with one click are split and marked as separate bubbles.
 
-The Letter tab shows the current line, its page, and the next few lines. **‹ / ›** step through the queue, and **Jump** scrolls the script to the current line, which is also highlighted. **Lock** keeps the queue position when you click elsewhere in the script.
+The Letter tab shows the current line, its page, and the next few lines. **‹ / ›** step through the queue one line at a time and **« / »** jump to the first line of the previous or next page, and **Jump** scrolls the script to the current line, which is also highlighted. **Lock** keeps the queue position when you click elsewhere in the script.
 
 ## Script syntax
 
@@ -43,7 +43,7 @@ This line uses the % font. *This* word is bold.
 
 | Syntax | Meaning |
 |---|---|
-| `#$#12` | Starts page 12. The Letter tab shows how many lines are left on the page. |
+| `#$#12` or `#%#12` | Starts page 12. The Letter tab shows how many lines are left on the page. |
 | `$` on its own line | Switches to the font set for `$` (see **Fonts**) for the lines below. |
 | `$ #FF0000` | Same, and colors the lines below. |
 | `## note` | Ignored. The ignore prefix can be changed on the Fonts tab. |

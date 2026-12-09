@@ -8,6 +8,7 @@ try {
 }
 const {
   clampCursor,
+  getAdjacentPageStart,
   getEntryIndexForCursor,
   getPageProgress,
   normalizeEditorText,
@@ -38,7 +39,7 @@ const DEFAULT_TEXT_COLOR_HEX = "#000000";
 const MIN_TEXT_BOUNDS_SIZE = 12;
 const TINY_BUBBLE_BOUNDS_THRESHOLD = 48;
 const MAX_WRAP_CANDIDATES = 5;
-const PLUGIN_DISPLAY_VERSION = "3.25";
+const PLUGIN_DISPLAY_VERSION = "3.32";
 const SCRIPT_EDITOR_SETTINGS_STORAGE_KEY = "comicBubbleLetterer.scriptEditorSettings";
 const PREFIX_PRESET_SETS_STORAGE_KEY = "comicBubbleLetterer.prefixPresetSets";
 const ACTIVE_PREFIX_PRESET_SET_STORAGE_KEY = "comicBubbleLetterer.activePrefixPresetSetId";
@@ -439,9 +440,11 @@ function renderPanel(rootNode) {
       </section>
 
       <div class="paste-row">
+        <div id="prevPageButton" class="page-jump-button" role="button" tabindex="0" title="First line of the previous page" aria-label="Previous page"><span>&lt;</span><span>&lt;</span></div>
         <button id="prevButton" class="mini-button nav-arrow-button" type="button" title="Previous string" aria-label="Previous string">&lt;</button>
         <button id="pasteButtonLarge" class="action action-primary paste-button" type="button">Paste</button>
         <button id="nextButton" class="mini-button nav-arrow-button" type="button" title="Next string" aria-label="Next string">&gt;</button>
+        <div id="nextPageButton" class="page-jump-button" role="button" tabindex="0" title="First line of the next page" aria-label="Next page"><span>&gt;</span><span>&gt;</span></div>
       </div>
 
       <section class="card sequence-card">
@@ -678,6 +681,8 @@ function renderPanel(rootNode) {
       runSequenceButton: panel.querySelector("#runSequenceButton"),
       clearSequenceButton: panel.querySelector("#clearSequenceButton"),
       prevButton: panel.querySelector("#prevButton"),
+      prevPageButton: panel.querySelector("#prevPageButton"),
+      nextPageButton: panel.querySelector("#nextPageButton"),
       nextButton: panel.querySelector("#nextButton"),
       scriptStage: panel.querySelector("#scriptStageSection"),
       scriptWebview: panel.querySelector("#scriptInput"),
@@ -1227,6 +1232,35 @@ function wireEvents() {
     setStatus("Moved to the next queued string.", false);
   };
 
+  const jumpPage = (direction) => {
+    const target = getAdjacentPageStart(state.entries, getActiveQueueIndex(), direction);
+    if (target < 0) {
+      setStatus(direction > 0 ? "There is no next page." : "There is no previous page.", true);
+      return;
+    }
+    setQueueIndex(target, { syncEditor: true });
+    refreshEntryUI();
+    const page = state.entries[target].page;
+    setStatus(page !== null && page !== undefined ? `Jumped to page ${page}.` : "Jumped to the lines before the first page.", false);
+  };
+  [[el.prevPageButton, -1], [el.nextPageButton, 1]].forEach(([button, direction]) => {
+    if (!button) {
+      return;
+    }
+    const activate = () => {
+      if (button.getAttribute("aria-disabled") !== "true") {
+        jumpPage(direction);
+      }
+    };
+    button.addEventListener("click", activate);
+    button.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+  });
+
   el.pasteButtonLarge.onclick = pasteHandler;
   el.markSelectionButton.onclick = markSelectionHandler;
   el.runSequenceButton.onclick = runSequenceHandler;
@@ -1729,6 +1763,20 @@ function updateQueueCardDetails(elements, entry, index) {
   });
 }
 
+// The page-jump buttons are styled divs (native buttons can't be this
+// narrow in Photoshop), so "disabled" is an attribute plus a class.
+function setPageJumpEnabled(button, enabled) {
+  if (!button) {
+    return;
+  }
+  button.setAttribute("aria-disabled", enabled ? "false" : "true");
+  if (enabled) {
+    button.classList.remove("is-disabled");
+  } else {
+    button.classList.add("is-disabled");
+  }
+}
+
 function refreshEntryUI() {
   const currentEntry = getCurrentEntry();
   const entryTotal = state.entries.length;
@@ -1739,6 +1787,8 @@ function refreshEntryUI() {
     updateQueueControlsDisplay(mainElements);
     mainElements.prevButton.disabled = entryTotal === 0 || activeQueueIndex === 0;
     mainElements.nextButton.disabled = entryTotal === 0 || activeQueueIndex >= entryTotal - 1;
+    setPageJumpEnabled(mainElements.prevPageButton, !state.isBusy && getAdjacentPageStart(state.entries, activeQueueIndex, -1) >= 0);
+    setPageJumpEnabled(mainElements.nextPageButton, !state.isBusy && getAdjacentPageStart(state.entries, activeQueueIndex, 1) >= 0);
     mainElements.pasteButtonLarge.disabled = !currentEntry;
     refreshSelectionQueueUI();
   }
@@ -2282,6 +2332,8 @@ function setBusy(isBusy) {
     if (nextButton) {
       nextButton.disabled = isBusy || !hasCurrentEntry() || getActiveQueueIndex() >= state.entries.length - 1;
     }
+    setPageJumpEnabled(state.elements.prevPageButton, !isBusy && getAdjacentPageStart(state.entries, getActiveQueueIndex(), -1) >= 0);
+    setPageJumpEnabled(state.elements.nextPageButton, !isBusy && getAdjacentPageStart(state.entries, getActiveQueueIndex(), 1) >= 0);
   }
 
   refreshQuickMarkUI();
@@ -2988,7 +3040,7 @@ function refreshIgnorePrefixUI() {
   }
 
   if (el.scriptIgnoreHint) {
-    el.scriptIgnoreHint.innerHTML = `Lines starting with <code>${escapeHtml(ignorePrefix)}</code> are ignored. <code>#$#3</code> starts page 3. <code>*word*</code> is bold. A prefix line like <code>$</code> or <code>$ #FFFFFF</code> switches font and color for the lines below.`;
+    el.scriptIgnoreHint.innerHTML = `Lines starting with <code>${escapeHtml(ignorePrefix)}</code> are ignored. <code>#$#3</code> or <code>#%#3</code> starts page 3. <code>*word*</code> is bold. A prefix line like <code>$</code> or <code>$ #FFFFFF</code> switches font and color for the lines below.`;
   }
 }
 
@@ -5554,17 +5606,23 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
     ? Math.ceil(ink.height + cachedMetrics.snugExtraEm * layout.px)
     : 0;
   const finalFlags = layoutFlags(layout.text);
+  // Every line needs about one em of box height (ascent plus descent) on top
+  // of the line steps between them.
+  const minimumBoxHeight = Math.ceil((layout.lines.length - 1) * layout.lineStep + layout.px * 1.1);
   const snug = await snugShapeFitBox(ink, boxWidth, boxHeight, (width, height) =>
     renderText(layout.text, layout.size, width, height, finalFlags),
-  predictedSnugHeight
+  predictedSnugHeight,
+  minimumBoxHeight
   );
   ink = snug.ink;
 
   // Keep the smallest snug gap seen: an accepted prediction is never tighter
   // than the one before, so storing it as-is would creep looser each bubble.
   // A prediction that clips falls back to the full search.
+  // Real fonts need about 0.45em of box beyond the ink; never remember less
+  // than 0.35em, so one bad reading can't make later pastes too tight.
   const observedSnugExtraEm = snug.height > 0 && layout.px > 0
-    ? Math.max(0, (snug.height - ink.height) / layout.px)
+    ? Math.max(0.35, (snug.height - ink.height) / layout.px)
     : -1;
   const previousSnugExtraEm = cachedMetrics ? cachedMetrics.snugExtraEm : -1;
   fontMetricsCache.set(metricsKey, {
@@ -5576,9 +5634,23 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
       : Math.max(previousSnugExtraEm, observedSnugExtraEm)
   });
 
-  // 4. Center the ink on the solved position, then check where it actually
-  //    landed and correct any leftover offset (up to twice).
+  // 4. Make sure the text is actually visible. If the box ended up hiding
+  //    lines (empty or clearly short ink), re-render it in a full-size box
+  //    and forget this font's remembered measurements.
   ink = await readLayerInkBounds(layer);
+  let recoveredEmptyBox = false;
+  if (!(ink.width >= 1) || !(ink.height >= layout.blockHeight * 0.6)) {
+    recoveredEmptyBox = true;
+    fontMetricsCache.delete(metricsKey);
+    pushTextCreationTrace("shape-fit-recover", `ink ${Math.round(ink.width)}x${Math.round(ink.height)} after snug; re-rendering in a full box`);
+    ink = await renderText(layout.text, layout.size, boxWidth, Math.ceil(boxHeight + layout.lineStep * 2), finalFlags);
+  }
+  if (!(ink.width >= 1)) {
+    throw new Error("Shape Fit placed text that Photoshop reports as empty.");
+  }
+
+  // 5. Center the ink on the solved position, then check where it actually
+  //    landed and correct any leftover offset (up to twice).
   await layer.translate(
     layout.centerX - (ink.left + ink.width / 2),
     layout.centerY - (ink.top + ink.height / 2)
@@ -5598,6 +5670,7 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
 
   return {
     centerError,
+    recoveredEmptyBox,
     chosenSize: layout.size,
     lineCount: layout.lines.length,
     fits: layout.fits,
@@ -5620,6 +5693,9 @@ function buildShapeFitSummary(result, settings) {
     `${result.renderCount} renders${result.usedCachedMetrics ? " (cached font)" : ""}`,
     `1-step undo ${loadOneStepUndoEnabled() ? "on" : "off"}`
   ];
+  if (result.recoveredEmptyBox) {
+    parts.push("box was hiding the text, re-expanded");
+  }
   if (result.centerError) {
     parts.push(`center off ${result.centerError.x.toFixed(1)}, ${result.centerError.y.toFixed(1)} px`);
   }
@@ -5689,7 +5765,9 @@ function findBoldFontVariant(fontName) {
 // every line. For comic fonts the remaining space above and below the text is
 // then about equal, so the box frames the text evenly. Returns the final box
 // size and ink bounds.
-async function snugShapeFitBox(ink, boxWidth, boxHeight, renderAt, predictedHeight = 0) {
+// minHeight: the box is never made shorter than this, whatever Photoshop
+// reports, so a bad reading can't push every line out of the box.
+async function snugShapeFitBox(ink, boxWidth, boxHeight, renderAt, predictedHeight = 0, minHeight = 0) {
   const sameText = (candidate) =>
     candidate &&
     candidate.width > 0 &&
@@ -5703,10 +5781,11 @@ async function snugShapeFitBox(ink, boxWidth, boxHeight, renderAt, predictedHeig
   const snugWidth = Math.ceil(ink.width * 1.04 + 4);
 
   // Fast path: try the predicted size in one render.
-  if (predictedHeight > 0 && predictedHeight < height && snugWidth < width) {
-    const candidate = await renderAt(snugWidth, predictedHeight);
+  const safePrediction = predictedHeight > 0 ? Math.max(predictedHeight, minHeight) : 0;
+  if (safePrediction > 0 && safePrediction < height && snugWidth < width) {
+    const candidate = await renderAt(snugWidth, safePrediction);
     if (sameText(candidate)) {
-      return { width: snugWidth, height: predictedHeight, ink: candidate };
+      return { width: snugWidth, height: safePrediction, ink: candidate };
     }
   }
 
@@ -5721,7 +5800,7 @@ async function snugShapeFitBox(ink, boxWidth, boxHeight, renderAt, predictedHeig
   }
 
   // Height: binary search for the shortest box that hides nothing.
-  let low = Math.floor(ink.height);
+  let low = Math.max(Math.floor(ink.height), Math.floor(minHeight) - 1);
   let high = height;
   while (high - low > 1) {
     const middle = Math.floor((low + high) / 2);

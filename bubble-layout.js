@@ -1121,6 +1121,13 @@ function splitOverlappingBubbles(mask, width, height, total) {
     return null;
   }
 
+  // Two overlapping bubbles leave exactly two deep inward corners; bursts
+  // and spiky shout bubbles leave many. With exactly two, a much longer cut
+  // is allowed when the smaller piece is rounded like a bubble rather than
+  // tapering like a tail (see pieceFullness): bubbles that sit side by side,
+  // or overlap broadly, have a long seam between those corners.
+  const twoDeepCorners = deep.length === 2;
+
   let best = null;
   for (let i = 0; i < deep.length; i += 1) {
     for (let j = i + 1; j < deep.length; j += 1) {
@@ -1143,8 +1150,11 @@ function splitOverlappingBubbles(mask, width, height, total) {
       const pieces = cutMaskAlongSegment(mask, width, height, a, b);
       if (!pieces) continue;
       const smaller = Math.min(pieces.areas[0], pieces.areas[1]);
-      if (smaller < total * 0.2) continue;
-      if (cutLength > Math.sqrt(smaller) * 1.0) continue;
+      if (smaller < total * 0.15) continue;
+      const smallerMask = pieces.areas[0] <= pieces.areas[1] ? pieces.masks[0] : pieces.masks[1];
+      const roundedPiece = twoDeepCorners && pieceFullness(smallerMask, smaller, width, height, a, b) >= 0.8;
+      const maxCutRatio = roundedPiece ? 2 : 1;
+      if (cutLength > Math.sqrt(smaller) * maxCutRatio) continue;
       if (!best || cutLength < best.cutLength) {
         best = { cutLength, pieces };
       }
@@ -1178,6 +1188,28 @@ function convexHull(points) {
 // Removes a thin strip along segment a-b, labels what is left, and, if
 // exactly two big pieces remain, gives the strip pixels back to the nearest
 // piece. Returns { masks, areas } or null.
+// How fully a piece fills the box spanned by the cut (a-b) and the piece's
+// reach away from the cut: area / (cut length x reach). A tail tapers to a
+// point (about 0.5, like a triangle); a bubble is rounded (about 1 or more).
+function pieceFullness(pieceMask, pieceArea, width, height, a, b) {
+  const cutLength = Math.hypot(b.x - a.x, b.y - a.y);
+  if (cutLength < 1 || pieceArea <= 0) {
+    return 0;
+  }
+  const normalX = -(b.y - a.y) / cutLength;
+  const normalY = (b.x - a.x) / cutLength;
+  let reach = 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (pieceMask[y * width + x]) {
+        const distance = Math.abs((x - a.x) * normalX + (y - a.y) * normalY);
+        if (distance > reach) reach = distance;
+      }
+    }
+  }
+  return reach > 0 ? pieceArea / (cutLength * reach) : 0;
+}
+
 function cutMaskAlongSegment(mask, width, height, a, b) {
   const size = width * height;
   const cut = Uint8Array.from(mask);

@@ -1760,3 +1760,67 @@ button {
 .queue-card .queue-current.is-long {
   line-height: 15px;
 }
+
+/* << < Paste > >> (3.28): four 36px buttons and Paste in between. */
+.paste-row .nav-arrow-button {
+  flex: 0 0 36px;
+  width: 36px;
+}
+
+.paste-row #prevButton {
+  margin-left: 4px;
+}
+
+.paste-row #nextButton {
+  margin-right: 4px;
+}
+
+.paste-row .paste-button {
+  margin: 0 4px;
+}
+
+/* Page jumps (3.29): half-width, two stacked chevrons, darker than the
+   line arrows so the two kinds read differently. */
+.paste-row .page-jump-button {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #4f4f4f;
+  border-radius: 4px;
+  background: #3a3a3a;
+  color: #e6e6e6;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 9px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.paste-row .page-jump-button:hover {
+  background: #444444;
+}
+
+.paste-row .page-jump-button.is-disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Page jumps (3.30): two thirds of the 36px line arrows, same colors. */
+.paste-row .page-jump-button {
+  flex: 0 0 24px;
+  width: 24px;
+  border: 1px solid var(--button-border);
+  background: var(--button);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 10px;
+}
+
+.paste-row .page-jump-button:hover {
+  background: var(--button);
+  filter: brightness(1.05);
+}

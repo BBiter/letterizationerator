@@ -6,9 +6,14 @@ const INVISIBLE_FORMATTING_RE = /[\u200b-\u200d\u2060\ufeff]/g;
 const NON_BREAKING_SPACES_RE = /[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]/g;
 const SOFT_HYPHEN_RE = /\u00ad/g;
 const HEX_COLOR_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-// A line like "#$#12" marks the start of page 12 in the script. It is not
-// pasted; the lines below it belong to that page.
+// A line like "#$#12" (or "#%#12") marks the start of page 12 in the script.
+// It is not pasted; the lines below it belong to that page.
 const PAGE_MARKER_PREFIX = "#$#";
+const PAGE_MARKER_PREFIXES = [PAGE_MARKER_PREFIX, "#%#"];
+
+function getPageMarkerPrefix(trimmed) {
+  return PAGE_MARKER_PREFIXES.find((prefix) => trimmed.startsWith(prefix)) || "";
+}
 
 function cleanChunk(text) {
   return normalizeEditorText(text).replace(/\s+/g, " ").trim();
@@ -143,8 +148,9 @@ function parseEntries(rawText, prefixPresets = [], ignorePrefix = "##") {
       return;
     }
 
-    if (trimmed.startsWith(PAGE_MARKER_PREFIX)) {
-      activePage = trimmed.slice(PAGE_MARKER_PREFIX.length).trim() || null;
+    const pageMarker = getPageMarkerPrefix(trimmed);
+    if (pageMarker) {
+      activePage = trimmed.slice(pageMarker.length).trim() || null;
       cursor += line.length + 1;
       return;
     }
@@ -219,11 +225,46 @@ function getEntryIndexForCursor(entries, scriptText, cursorPosition) {
   return entryIndex;
 }
 
+// Index of the first line of the page after (direction 1) or before
+// (direction -1) the page holding entries[index], or -1 if there is none.
+// Lines before the first page marker count as their own page.
+function getAdjacentPageStart(entries, index, direction) {
+  if (!entries || !entries.length || index < 0) {
+    return -1;
+  }
+  const clamped = Math.min(index, entries.length - 1);
+  const page = entries[clamped].page;
+
+  if (direction > 0) {
+    for (let next = clamped + 1; next < entries.length; next += 1) {
+      if (entries[next].page !== page) {
+        return next;
+      }
+    }
+    return -1;
+  }
+
+  let currentStart = clamped;
+  while (currentStart > 0 && entries[currentStart - 1].page === page) {
+    currentStart -= 1;
+  }
+  if (currentStart === 0) {
+    return -1;
+  }
+  let previousStart = currentStart - 1;
+  const previousPage = entries[previousStart].page;
+  while (previousStart > 0 && entries[previousStart - 1].page === previousPage) {
+    previousStart -= 1;
+  }
+  return previousStart;
+}
+
 module.exports = {
   buildPresetMap,
   clampCursor,
   cleanChunk,
   getEntryIndexForCursor,
+  getAdjacentPageStart,
   getPageProgress,
   PAGE_MARKER_PREFIX,
   normalizeEditorText,
