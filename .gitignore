@@ -6,3 +6,6 @@
 # Packaged builds
 *.ccx
 *.zip
+
+# Built release packages
+dist/
