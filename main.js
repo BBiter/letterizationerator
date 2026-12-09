@@ -39,7 +39,7 @@ const DEFAULT_TEXT_COLOR_HEX = "#000000";
 const MIN_TEXT_BOUNDS_SIZE = 12;
 const TINY_BUBBLE_BOUNDS_THRESHOLD = 48;
 const MAX_WRAP_CANDIDATES = 5;
-const PLUGIN_DISPLAY_VERSION = "3.34";
+const PLUGIN_DISPLAY_VERSION = "3.35";
 const SCRIPT_EDITOR_SETTINGS_STORAGE_KEY = "comicBubbleLetterer.scriptEditorSettings";
 const PREFIX_PRESET_SETS_STORAGE_KEY = "comicBubbleLetterer.prefixPresetSets";
 const ACTIVE_PREFIX_PRESET_SET_STORAGE_KEY = "comicBubbleLetterer.activePrefixPresetSetId";
@@ -5561,13 +5561,17 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
     }
 
     boxWidth = Math.ceil(layout.blockWidth * 1.3 + layout.px * 2);
-    boxHeight = Math.ceil(layout.lines.length * layout.lineStep + layout.px * 2);
+    // Measure in a box with plenty of spare height. Box height never changes
+    // where lines wrap, but a box that is too short hides the last lines,
+    // and that hidden text would read as a smaller font and corrupt the
+    // measurements (narrower lines and a shorter box next time). The snug
+    // step below shrinks the box afterwards.
+    boxHeight = Math.ceil((layout.lines.length * layout.lineStep + layout.px * 2) * 2 + layout.px * 4);
     ink = await renderText(layout.text, layout.size, boxWidth, boxHeight, layoutFlags(layout.text));
 
     // If Photoshop wrapped a line we did not ask for, the box was too narrow.
     if (ink.height > layout.blockHeight + layout.lineStep * 0.5) {
       boxWidth = Math.ceil(boxWidth * 1.6);
-      boxHeight = Math.ceil(boxHeight + layout.lineStep);
       ink = await renderText(layout.text, layout.size, boxWidth, boxHeight, layoutFlags(layout.text));
     }
 
@@ -5614,6 +5618,8 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
   predictedSnugHeight,
   minimumBoxHeight
   );
+  // The full, unclipped render of the final text: what the snug box must show.
+  const fullInk = ink;
   ink = snug.ink;
 
   // Keep the smallest snug gap seen: an accepted prediction is never tighter
@@ -5639,11 +5645,11 @@ async function fitTextToBubbleShape(layer, sourceText, preparedBounds, settings,
   //    and forget this font's remembered measurements.
   ink = await readLayerInkBounds(layer);
   let recoveredEmptyBox = false;
-  if (!(ink.width >= 1) || !(ink.height >= layout.blockHeight * 0.6)) {
+  if (!(ink.width >= 1) || ink.height < fullInk.height - 2) {
     recoveredEmptyBox = true;
     fontMetricsCache.delete(metricsKey);
     pushTextCreationTrace("shape-fit-recover", `ink ${Math.round(ink.width)}x${Math.round(ink.height)} after snug; re-rendering in a full box`);
-    ink = await renderText(layout.text, layout.size, boxWidth, Math.ceil(boxHeight + layout.lineStep * 2), finalFlags);
+    ink = await renderText(layout.text, layout.size, boxWidth, Math.ceil(boxHeight * 1.5), finalFlags);
   }
   if (!(ink.width >= 1)) {
     throw new Error("Shape Fit placed text that Photoshop reports as empty.");
