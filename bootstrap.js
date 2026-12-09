@@ -14,7 +14,7 @@ function renderBootstrapError(error, context) {
   document.body.innerHTML = `
     <div style="height:100%;padding:10px;box-sizing:border-box;background:#242424;color:#f1f1f1;font-family:'Segoe UI',Tahoma,sans-serif;">
       <div style="background:#353535;border:1px solid #474747;border-radius:4px;padding:8px;margin-bottom:10px;font-size:12px;font-weight:700;color:#d4d4d4;">
-        Comic Letterer Bootstrap
+        Letterizationerator Bootstrap
       </div>
       <div style="background:#353535;border:1px solid #474747;border-radius:4px;padding:10px;">
         <div style="font-size:12px;font-weight:700;color:#ffb0b0;margin-bottom:8px;">Plugin Load Error</div>

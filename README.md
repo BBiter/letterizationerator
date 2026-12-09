@@ -1,4 +1,4 @@
-# Comic Bubble Letterer
+# Letterizationerator
 
 A Photoshop plugin for comic and manga lettering. Paste a script, select a speech bubble, and press **Paste**: the plugin places the next line of the script into the bubble, picks the line breaks and font size to fit the bubble's shape, and centers it. It can also fill a whole page of marked bubbles in one go.
 
@@ -9,7 +9,7 @@ A Photoshop plugin for comic and manga lettering. Paste a script, select a speec
 
 ## Install
 
-**From a release:** download the `.ccx` file and double-click it. Creative Cloud installs the plugin; open it from **Plugins › Comic Bubble Letterer**.
+**From a release:** download the `.ccx` file and double-click it. Creative Cloud installs the plugin; open it from **Plugins › Letterizationerator**.
 
 **From source (development):**
 

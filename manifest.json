@@ -1,8 +1,8 @@
 {
   "manifestVersion": 5,
   "id": "com.comicbubbleletterer.plugin",
-  "name": "Comic Bubble Letterer",
-  "version": "3.3.2",
+  "name": "Letterizationerator",
+  "version": "3.3.3",
   "main": "index.html",
   "host": {
     "app": "PS",
@@ -13,7 +13,7 @@
       "type": "panel",
       "id": "comicBubbleLettererPanel",
       "label": {
-        "default": "Comic Bubble Letterer"
+        "default": "Letterizationerator"
       },
       "minimumSize": {
         "width": 300,

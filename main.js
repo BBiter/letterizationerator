@@ -39,7 +39,7 @@ const DEFAULT_TEXT_COLOR_HEX = "#000000";
 const MIN_TEXT_BOUNDS_SIZE = 12;
 const TINY_BUBBLE_BOUNDS_THRESHOLD = 48;
 const MAX_WRAP_CANDIDATES = 5;
-const PLUGIN_DISPLAY_VERSION = "3.32";
+const PLUGIN_DISPLAY_VERSION = "3.33";
 const SCRIPT_EDITOR_SETTINGS_STORAGE_KEY = "comicBubbleLetterer.scriptEditorSettings";
 const PREFIX_PRESET_SETS_STORAGE_KEY = "comicBubbleLetterer.prefixPresetSets";
 const ACTIVE_PREFIX_PRESET_SET_STORAGE_KEY = "comicBubbleLetterer.activePrefixPresetSetId";
@@ -253,8 +253,8 @@ function safeRenderPanel(rootNode) {
   try {
     renderPanel(rootNode);
   } catch (error) {
-    console.log("Comic Bubble Letterer panel render failed.", error);
-    renderFatalPanelError(rootNode, "Comic Letterer", error, "renderPanel() failed");
+    console.log("Letterizationerator panel render failed.", error);
+    renderFatalPanelError(rootNode, "Letterizationerator", error, "renderPanel() failed");
   }
 }
 
@@ -418,7 +418,7 @@ function renderPanel(rootNode) {
   panel.innerHTML = `
     <section class="toolbar">
       <div class="toolbar-row">
-        <div class="toolbar-title">Comic Letterer <span class="toolbar-version">${PLUGIN_DISPLAY_VERSION}</span></div>
+        <div class="toolbar-title">Letterizationerator <span class="toolbar-version">${PLUGIN_DISPLAY_VERSION}</span></div>
         <button id="runtimeResetButton" class="mini-button toolbar-reset-button" type="button" title="Clear temporary locks without changing script or font settings">Reset</button>
       </div>
       <div class="tab-bar" role="tablist">
@@ -773,10 +773,10 @@ function renderPanel(rootNode) {
     syncScriptEditorView();
     syncScriptEditorSettings();
   } catch (error) {
-    console.log("Comic Bubble Letterer panel post-mount initialization failed.", error);
+    console.log("Letterizationerator panel post-mount initialization failed.", error);
     panel.innerHTML = `
       <section class="toolbar">
-        <div class="toolbar-title">Comic Letterer ${PLUGIN_DISPLAY_VERSION}</div>
+        <div class="toolbar-title">Letterizationerator ${PLUGIN_DISPLAY_VERSION}</div>
       </section>
       <section class="settings-card">
         <div class="settings-title">Panel Error</div>
