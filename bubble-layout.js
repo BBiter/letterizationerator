@@ -859,14 +859,15 @@ function binarizeAndFillHoles(data, width, height, threshold) {
 
 // Approximate distance (in mask pixels) from each inside pixel to the nearest
 // outside pixel or image edge, using a two-pass 3-4 chamfer transform.
-function distanceTransform(mask, width, height) {
+function distanceTransform(mask, width, height, edgeIsOutside = true) {
   const size = width * height;
   const dist = new Float32Array(size);
   const big = 1e9;
   for (let index = 0; index < size; index += 1) {
     dist[index] = mask[index] ? big : 0;
   }
-  const at = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? 0 : dist[y * width + x]);
+  const edge = edgeIsOutside ? 0 : big;
+  const at = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? edge : dist[y * width + x]);
 
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
@@ -1035,16 +1036,46 @@ function splitMaskIntoLobes(mask, width, height) {
 // between pairs of them. A cut is accepted when it is short compared with the
 // two pieces it makes and both pieces are substantial. Tails, wide ovals and
 // burst bubbles fail one of those tests.
+// The mask with every part narrower than 2 * radius shaved off (a
+// morphological opening): thin tails and spikes disappear, bubble bodies
+// keep their shape and their inward corners.
+function removeThinParts(mask, width, height, radius) {
+  const size = width * height;
+  const inner = distanceTransform(mask, width, height, false);
+  const core = new Uint8Array(size);
+  for (let index = 0; index < size; index += 1) {
+    // Distance 0 means "not core", so the complement transform below
+    // measures distance to the nearest core pixel.
+    core[index] = inner[index] > radius ? 0 : 1;
+  }
+  const toCore = distanceTransform(core, width, height, false);
+  const opened = new Uint8Array(size);
+  let count = 0;
+  for (let index = 0; index < size; index += 1) {
+    if (mask[index] && toCore[index] <= radius + 0.5) {
+      opened[index] = 1;
+      count += 1;
+    }
+  }
+  return { opened, count };
+}
+
 function splitOverlappingBubbles(mask, width, height, total) {
   const size = width * height;
+  // Find the seam corners on the mask without its tails: a long tail sticks
+  // out past the bubbles, and the notch at its base would look like another
+  // seam corner. The cut itself is made on the real mask, so the tail stays
+  // with its bubble.
+  const shaved = removeThinParts(mask, width, height, Math.max(2, Math.sqrt(total) * 0.035));
+  const shape = shaved.count >= total * 0.7 ? shaved.opened : mask;
   const boundary = [];
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const index = y * width + x;
-      if (!mask[index]) continue;
+      if (!shape[index]) continue;
       if (
         x === 0 || y === 0 || x === width - 1 || y === height - 1 ||
-        !mask[index - 1] || !mask[index + 1] || !mask[index - width] || !mask[index + width]
+        !shape[index - 1] || !shape[index + 1] || !shape[index - width] || !shape[index + width]
       ) {
         boundary.push([x, y]);
       }
@@ -1074,7 +1105,7 @@ function splitOverlappingBubbles(mask, width, height, total) {
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const index = y * width + x;
-      if (!mask[index] && insideHull(x + 0.5, y + 0.5)) deficiency[index] = 1;
+      if (!shape[index] && insideHull(x + 0.5, y + 0.5)) deficiency[index] = 1;
     }
   }
   const { labels, sizes } = labelComponents((index) => deficiency[index] === 1, width, height);
@@ -1121,12 +1152,14 @@ function splitOverlappingBubbles(mask, width, height, total) {
     return null;
   }
 
-  // Two overlapping bubbles leave exactly two deep inward corners; bursts
-  // and spiky shout bubbles leave many. With exactly two, a much longer cut
-  // is allowed when the smaller piece is rounded like a bubble rather than
-  // tapering like a tail (see pieceFullness): bubbles that sit side by side,
-  // or overlap broadly, have a long seam between those corners.
-  const twoDeepCorners = deep.length === 2;
+  // Two overlapping bubbles leave two deep inward corners that stand out;
+  // bursts and spiky shout bubbles leave many of similar depth. When the two
+  // deepest corners stand out (any others, such as a small tail notch, are
+  // less than half as deep), a much longer cut between them is allowed if
+  // the smaller piece is rounded like a bubble rather than tapering like a
+  // tail (see pieceFullness): bubbles that sit side by side, or overlap
+  // broadly, have a long seam between those corners.
+  const dominantPair = deep.length === 2 || deep[2].depth < deep[1].depth * 0.5;
 
   let best = null;
   for (let i = 0; i < deep.length; i += 1) {
@@ -1152,7 +1185,7 @@ function splitOverlappingBubbles(mask, width, height, total) {
       const smaller = Math.min(pieces.areas[0], pieces.areas[1]);
       if (smaller < total * 0.15) continue;
       const smallerMask = pieces.areas[0] <= pieces.areas[1] ? pieces.masks[0] : pieces.masks[1];
-      const roundedPiece = twoDeepCorners && pieceFullness(smallerMask, smaller, width, height, a, b) >= 0.8;
+      const roundedPiece = dominantPair && i === 0 && j === 1 && pieceFullness(smallerMask, smaller, width, height, a, b) >= 0.8;
       const maxCutRatio = roundedPiece ? 2 : 1;
       if (cutLength > Math.sqrt(smaller) * maxCutRatio) continue;
       if (!best || cutLength < best.cutLength) {
