@@ -4,7 +4,7 @@ A Photoshop plugin for comic and manga lettering. Paste a script, select a speec
 
 ## Requirements
 
-- Adobe Photoshop 2023 (24.2) or later.
+- Adobe Photoshop 2024 (25.0) or later. Earlier versions lack the selection features the plugin relies on.
 - The fonts your script uses, installed on your computer.
 
 ## Install
