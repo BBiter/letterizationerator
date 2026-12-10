@@ -1027,7 +1027,23 @@ function splitMaskIntoLobes(mask, width, height) {
     }
   }
 
-  return splitOverlappingBubbles(mask, width, height, total) || [mask];
+  return splitOverlappingRecursively(mask, width, height, total, 0);
+}
+
+// Three or more bubbles drawn together: after a cut, each piece may still
+// hold two bubbles, so pieces are checked again (up to four pieces).
+function splitOverlappingRecursively(mask, width, height, total, depth) {
+  const pieces = depth < 2 ? splitOverlappingBubbles(mask, width, height, total) : null;
+  if (!pieces) {
+    return [mask];
+  }
+  const result = [];
+  pieces.forEach((piece) => {
+    let pieceTotal = 0;
+    for (let index = 0; index < piece.length; index += 1) pieceTotal += piece[index] ? 1 : 0;
+    result.push(...splitOverlappingRecursively(piece, width, height, pieceTotal, depth + 1));
+  });
+  return result;
 }
 
 // Two bubbles drawn overlapping (no thin neck) still leave two deep inward
@@ -1061,13 +1077,126 @@ function removeThinParts(mask, width, height, radius) {
 }
 
 function splitOverlappingBubbles(mask, width, height, total) {
-  const size = width * height;
   // Find the seam corners on the mask without its tails: a long tail sticks
   // out past the bubbles, and the notch at its base would look like another
   // seam corner. The cut itself is made on the real mask, so the tail stays
   // with its bubble.
   const shaved = removeThinParts(mask, width, height, Math.max(2, Math.sqrt(total) * 0.035));
   const shape = shaved.count >= total * 0.7 ? shaved.opened : mask;
+  return splitAtHullDefects(mask, shape, width, height, total) ||
+    splitAtSharpCorners(mask, shape, width, height, total);
+}
+
+// Walks the outline and returns the sharp inward kinks. Bubble outlines only
+// bend outward, so a sharp inward kink is where two bubbles' outlines cross
+// (tails are shaved off before this). Unlike hull depth, this also finds a
+// seam corner that sits in the same hollow as another one, as when three
+// bubbles stand in a row.
+function findSharpInwardCorners(shape, width, height, scale) {
+  const { labels, sizes } = labelComponents((index) => shape[index] === 1, width, height);
+  if (!sizes.length) return [];
+  let largest = 0;
+  sizes.forEach((count, label) => { if (count > sizes[largest]) largest = label; });
+  const inside = (x, y) => x >= 0 && y >= 0 && x < width && y < height && labels[y * width + x] === largest;
+
+  let start = -1;
+  for (let index = 0; index < width * height; index += 1) {
+    if (labels[index] === largest) { start = index; break; }
+  }
+  if (start < 0) return [];
+  // Moore-neighbour tracing, clockwise on screen.
+  const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const contour = [];
+  let x = start % width;
+  let y = Math.floor(start / width);
+  let dir = 0;
+  const limit = width * height * 4;
+  for (let steps = 0; steps < limit; steps += 1) {
+    contour.push([x, y]);
+    let moved = false;
+    for (let turn = 0; turn < 8; turn += 1) {
+      const next = (dir + 6 + turn) % 8;
+      const nx = x + dirs[next][0];
+      const ny = y + dirs[next][1];
+      if (inside(nx, ny)) {
+        x = nx; y = ny; dir = next; moved = true;
+        break;
+      }
+    }
+    if (!moved || (x === start % width && y === Math.floor(start / width) && contour.length > 2)) break;
+  }
+  const count = contour.length;
+  const span = Math.max(3, Math.round(scale * 0.05));
+  if (count < span * 4) return [];
+
+  let signedArea = 0;
+  for (let i = 0; i < count; i += 1) {
+    const [ax, ay] = contour[i];
+    const [bx, by] = contour[(i + 1) % count];
+    signedArea += ax * by - bx * ay;
+  }
+  const orientation = Math.sign(signedArea) || 1;
+  const inwardTurn = contour.map((point, i) => {
+    const [ax, ay] = contour[(i - span + count) % count];
+    const [bx, by] = contour[(i + span) % count];
+    const v1x = point[0] - ax;
+    const v1y = point[1] - ay;
+    const v2x = bx - point[0];
+    const v2y = by - point[1];
+    const cross = v1x * v2y - v1y * v2x;
+    const dot = v1x * v2x + v1y * v2y;
+    return -orientation * Math.atan2(cross, dot);
+  });
+
+  const corners = [];
+  for (let i = 0; i < count; i += 1) {
+    const turn = inwardTurn[i];
+    if (turn < 0.6) continue;
+    let isPeak = true;
+    for (let offset = 1; offset <= span && isPeak; offset += 1) {
+      if (inwardTurn[(i + offset) % count] > turn || inwardTurn[(i - offset + count) % count] >= turn) isPeak = false;
+    }
+    if (isPeak) corners.push({ x: contour[i][0], y: contour[i][1], turn });
+  }
+  return corners;
+}
+
+// Cuts between two sharp inward kinks when both pieces are rounded, solid
+// bubbles. Clouds and bursts have many kinks and are left whole.
+function splitAtSharpCorners(mask, shape, width, height, total) {
+  const corners = findSharpInwardCorners(shape, width, height, Math.sqrt(total));
+  if (corners.length < 2 || corners.length > 6) {
+    return null;
+  }
+  let best = null;
+  for (let i = 0; i < corners.length; i += 1) {
+    for (let j = i + 1; j < corners.length; j += 1) {
+      const a = corners[i];
+      const b = corners[j];
+      const cutLength = Math.hypot(b.x - a.x, b.y - a.y);
+      if (cutLength < 2 || (best && cutLength >= best.cutLength)) continue;
+      const samples = Math.ceil(cutLength);
+      let insideSamples = 0;
+      for (let step = 0; step <= samples; step += 1) {
+        const t = step / samples;
+        if (mask[Math.round(a.y + (b.y - a.y) * t) * width + Math.round(a.x + (b.x - a.x) * t)]) insideSamples += 1;
+      }
+      if (insideSamples < (samples + 1) * 0.9) continue;
+      const pieces = cutMaskAlongSegment(mask, width, height, a, b);
+      if (!pieces) continue;
+      const smaller = Math.min(pieces.areas[0], pieces.areas[1]);
+      if (smaller < total * 0.15 || cutLength > Math.sqrt(smaller) * 2) continue;
+      const rounded = pieces.masks.every((piece, index) =>
+        pieceFullness(piece, pieces.areas[index], width, height, a, b) >= 0.8);
+      if (!rounded) continue;
+      best = { cutLength, pieces };
+    }
+  }
+  return best ? best.pieces.masks : null;
+}
+
+function splitAtHullDefects(mask, shape, width, height, total) {
+  const size = width * height;
   const boundary = [];
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {

@@ -483,10 +483,10 @@ function decodeMask(entry) {
   return data;
 }
 
-test("real linked bubble selections split into their two bubbles", () => {
+test("real linked bubble selections split into their separate bubbles", () => {
   Object.entries(linkedMasks).forEach(([name, entry]) => {
     const profiles = buildMaskProfiles(decodeMask(entry), entry.width, entry.height, SOURCE(entry.width, entry.height));
-    assert.equal(profiles.length, 2, name);
+    assert.equal(profiles.length, entry.pieces || 2, name);
   });
 });
 
