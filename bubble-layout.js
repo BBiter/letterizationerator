@@ -1033,7 +1033,7 @@ function splitMaskIntoLobes(mask, width, height) {
 // Three or more bubbles drawn together: after a cut, each piece may still
 // hold two bubbles, so pieces are checked again (up to four pieces).
 function splitOverlappingRecursively(mask, width, height, total, depth) {
-  const pieces = depth < 2 ? splitOverlappingBubbles(mask, width, height, total) : null;
+  const pieces = depth < 2 ? splitOverlappingBubbles(mask, width, height, total, depth > 0) : null;
   if (!pieces) {
     return [mask];
   }
@@ -1076,14 +1076,18 @@ function removeThinParts(mask, width, height, radius) {
   return { opened, count };
 }
 
-function splitOverlappingBubbles(mask, width, height, total) {
+// cornersOnly: for a piece that has already been cut, only cut between two
+// sharp inward kinks. A seam between two bubbles has a corner at each end;
+// a jag in a rough outline has one, and the hull method would cut from it
+// straight across a single bubble.
+function splitOverlappingBubbles(mask, width, height, total, cornersOnly = false) {
   // Find the seam corners on the mask without its tails: a long tail sticks
   // out past the bubbles, and the notch at its base would look like another
   // seam corner. The cut itself is made on the real mask, so the tail stays
   // with its bubble.
   const shaved = removeThinParts(mask, width, height, Math.max(2, Math.sqrt(total) * 0.035));
   const shape = shaved.count >= total * 0.7 ? shaved.opened : mask;
-  return splitAtHullDefects(mask, shape, width, height, total) ||
+  return (!cornersOnly && splitAtHullDefects(mask, shape, width, height, total)) ||
     splitAtSharpCorners(mask, shape, width, height, total);
 }
 
