@@ -1089,7 +1089,9 @@ function splitOverlappingBubbles(mask, width, height, total) {
 
 // Walks the outline and returns the sharp inward kinks. Bubble outlines only
 // bend outward, so a sharp inward kink is where two bubbles' outlines cross
-// (tails are shaved off before this). Unlike hull depth, this also finds a
+// (tails are shaved off before this). A kink must also dip well inward:
+// the wobbles of a rough, hand-drawn outline turn sharply at low resolution
+// but barely dip. Unlike hull depth, this also finds a
 // seam corner that sits in the same hollow as another one, as when three
 // bubbles stand in a row.
 function findSharpInwardCorners(shape, width, height, scale) {
@@ -1151,12 +1153,20 @@ function findSharpInwardCorners(shape, width, height, scale) {
   const corners = [];
   for (let i = 0; i < count; i += 1) {
     const turn = inwardTurn[i];
-    if (turn < 0.6) continue;
+    if (turn < 0.75) continue;
     let isPeak = true;
     for (let offset = 1; offset <= span && isPeak; offset += 1) {
       if (inwardTurn[(i + offset) % count] > turn || inwardTurn[(i - offset + count) % count] >= turn) isPeak = false;
     }
-    if (isPeak) corners.push({ x: contour[i][0], y: contour[i][1], turn });
+    if (!isPeak) continue;
+    // How far the kink dips inward below the chord across it: real seams
+    // dip a lot, wobbles in a rough hand-drawn outline barely at all.
+    const [ax, ay] = contour[(i - span * 2 + count * 2) % count];
+    const [bx, by] = contour[(i + span * 2) % count];
+    const chord = Math.hypot(bx - ax, by - ay) || 1;
+    const notch = orientation * ((bx - ax) * (contour[i][1] - ay) - (by - ay) * (contour[i][0] - ax)) / chord;
+    if (notch < scale * 0.025) continue;
+    corners.push({ x: contour[i][0], y: contour[i][1], turn, notch });
   }
   return corners;
 }
